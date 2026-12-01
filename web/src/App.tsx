@@ -14,6 +14,7 @@ import AddFiles from "./components/AddFiles";
 import AdminHistory from "./components/AdminHistory";
 import AiSettings from "./components/AiSettings";
 import AppSidebar, { type NavTab } from "./components/AppSidebar";
+import Dashboard from "./components/Dashboard";
 import DropZone from "./components/DropZone";
 import Icon from "./components/Icon";
 import JobPanel from "./components/JobPanel";
@@ -36,6 +37,7 @@ function formatBytes(bytes: number): string {
 
 /** Sections always shown on the homepage. */
 const BASE_TABS: NavTab[] = [
+  { id: "dashboard", label: "command center", icon: "history" },
   { id: "pipeline", label: "pipeline", icon: "pipeline" },
   { id: "suppliers", label: "suppliers", icon: "suppliers" },
 ];
@@ -70,7 +72,10 @@ export default function App() {
   const [includeImages, setIncludeImages] = useState(true);
   const [skipFiles, setSkipFiles] = useState("");
   const [quota, setQuota] = useState<QuotaStatus | null>(null);
-  const [tab, setTab] = useState<TabId>("pipeline");
+  const [tab, setTab] = useState<TabId>("dashboard");
+  const [activeJob, setActiveJob] = useState<Job | null>(null);
+  const [supplierSearchRequest, setSupplierSearchRequest] = useState(0);
+  const [dashboardRefresh, setDashboardRefresh] = useState(0);
   const hasProject = job !== null;
 
   // Tabs shown in the sidebar: the homepage sections, the project-only section
@@ -81,12 +86,17 @@ export default function App() {
     { id: "settings", label: "settings", icon: "settings" },
   ];
 
-  const resetScroll = () => {
+  const resetScroll = useCallback(() => {
     if (mainRef.current) mainRef.current.scrollTop = 0;
-  };
+  }, []);
+
+  const reportDashboardError = useCallback((message: string) => {
+    setError(message);
+  }, []);
 
   const handleTabChange = (next: TabId) => {
     setTab(next);
+    if (next === "dashboard") setDashboardRefresh((current) => current + 1);
     setSidebarOpen(false);
     resetScroll();
   };
@@ -179,6 +189,7 @@ export default function App() {
       try {
         const updated = await getJob(pollId);
         if (cancelled) return;
+        setActiveJob(updated.status === "done" || updated.status === "error" ? null : updated);
         setJob((prev) => (prev && prev.id === pollId ? updated : prev));
         if (updated.status === "done" || updated.status === "error") {
           setPollId(null);
@@ -223,6 +234,7 @@ export default function App() {
     try {
       const j = await createJob(files, { includeImages, skipFiles: parseSkipList(skipFiles) });
       setJob(j);
+      setActiveJob(j.status === "done" || j.status === "error" ? null : j);
       setPollId(j.id);
       setSidebarOpen(false);
     } catch (e) {
@@ -233,11 +245,13 @@ export default function App() {
   };
 
   /** Open a saved run from the sidebar and show its results. */
-  const openHistory = async (id: string) => {
+  const openHistory = async (id: string, nextTab: TabId = "pipeline") => {
     setError(null);
     setSidebarOpen(false);
     try {
       setJob(await getJob(id));
+      setTab(nextTab);
+      resetScroll();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -267,6 +281,7 @@ export default function App() {
   /** Set up polling for an incremental reprocess after files were added. */
   const onFilesAdded = (updated: Job) => {
     setJob(updated);
+    setActiveJob(updated.status === "done" || updated.status === "error" ? null : updated);
     setPollId(updated.id);
   };
 
@@ -276,6 +291,7 @@ export default function App() {
     setJob(null);
     setError(null);
     setSkipFiles("");
+    setActiveJob(null);
     setSidebarOpen(false);
     handleTabChange("pipeline");
   };
@@ -408,7 +424,7 @@ export default function App() {
           )}
 
           {/* ── setup wall: blocks the app until a personal AI key exists ── */}
-          {needsSetup && !canBrowseWithoutKey && tab !== "settings" && (
+          {needsSetup && !canBrowseWithoutKey && tab !== "settings" && tab !== "dashboard" && (
             <section className="rounded-2xl border border-amber/30 bg-amber/5 p-6">
               <p className="font-mono text-xs uppercase tracking-[0.3em] text-amber/80">
                 Setup required
@@ -432,6 +448,29 @@ export default function App() {
               </button>
             </section>
           )}
+
+          <section className={tab === "dashboard" ? "" : "hidden"}>
+            <Dashboard
+              user={user}
+              history={history}
+              historyLoading={historyLoading}
+              refreshToken={dashboardRefresh}
+              quota={quota}
+              needsSetup={needsSetup}
+              activeJob={activeJob}
+              onStartNew={startNew}
+              onQuickSearch={() => {
+                setSupplierSearchRequest((current) => current + 1);
+                handleTabChange("suppliers");
+              }}
+              onOpenDirectory={() => handleTabChange("suppliers")}
+              onOpenSettings={() => handleTabChange("settings")}
+              onOpenProject={(id) => void openHistory(id, "pipeline")}
+              onViewEmails={(id) => void openHistory(id, "emails")}
+              onOpenPipeline={() => handleTabChange("pipeline")}
+              onError={reportDashboardError}
+            />
+          </section>
 
           {/* ── 01 · pipeline: upload, run, results ─────────────────────── */}
           <section className={tab === "pipeline" && !needsSetup ? "" : "hidden"}>
@@ -534,6 +573,7 @@ export default function App() {
               onUpdated={setJob}
               onOpenSettings={() => handleTabChange("settings")}
               onViewChange={resetScroll}
+              quickSearchRequest={supplierSearchRequest}
             />
           </section>
 

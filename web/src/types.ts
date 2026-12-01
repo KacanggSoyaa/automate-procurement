@@ -1,4 +1,4 @@
-export type TabId = "pipeline" | "suppliers" | "emails" | "settings";
+export type TabId = "dashboard" | "pipeline" | "suppliers" | "emails" | "settings";
 
 /** A single technical specification (parameter -> value) for an item. */
 export interface SpecPair {

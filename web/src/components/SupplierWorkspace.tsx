@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { AuthUser, Job } from "../types";
 import Icon, { type IconName } from "./Icon";
 import QuickSupplierSearch from "./QuickSupplierSearch";
@@ -15,6 +15,7 @@ interface Props {
   onUpdated: (job: Job) => void;
   onOpenSettings: () => void;
   onViewChange?: () => void;
+  quickSearchRequest: number;
 }
 
 const VIEWS: { id: SupplierView; label: string; icon: IconName }[] = [
@@ -31,9 +32,17 @@ export default function SupplierWorkspace({
   onUpdated,
   onOpenSettings,
   onViewChange,
+  quickSearchRequest,
 }: Props) {
   const [view, setView] = useState<SupplierView>("directory");
   const done = job?.status === "done";
+
+  useEffect(() => {
+    if (quickSearchRequest > 0) {
+      setView("byname");
+      onViewChange?.();
+    }
+  }, [quickSearchRequest, onViewChange]);
 
   const selectView = (next: SupplierView) => {
     setView(next);
