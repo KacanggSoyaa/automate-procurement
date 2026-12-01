@@ -206,7 +206,7 @@ export default function SupplierDirectory({
   };
 
   return (
-    <div className="rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
+    <div className="glass-panel rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-mono text-xs uppercase tracking-wide text-paper-200/50">Master supplier list</p>
@@ -339,7 +339,7 @@ export default function SupplierDirectory({
       {loading ? (
         <p className="mt-6 font-mono text-xs text-paper-200/40">loading…</p>
       ) : items.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-ink-700 bg-ink-900/40 p-8 text-center">
+        <div className="glass-panel mt-6 rounded-xl border border-dashed border-ink-700 bg-ink-900/40 p-8 text-center">
           <p className="font-mono text-xs text-paper-200/50">
             No suppliers saved yet. Add one by hand, or import a run's shortlist.
           </p>

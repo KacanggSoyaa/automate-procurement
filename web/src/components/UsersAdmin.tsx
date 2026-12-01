@@ -96,7 +96,7 @@ export default function UsersAdmin({
   };
 
   return (
-    <div className="rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
+    <div className="glass-panel rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-mono text-xs uppercase tracking-wide text-paper-200/50">User accounts</p>

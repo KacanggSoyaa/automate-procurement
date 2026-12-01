@@ -26,7 +26,7 @@ export default function VersionsAudit({ job }: { job: Job }) {
   const latestTag = versions.length > 0 ? versions[versions.length - 1].tag : null;
 
   return (
-    <div className="rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
+    <div className="glass-panel rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
       <div className="flex items-center justify-between">
         <p className="font-mono text-xs uppercase tracking-wide text-paper-200/50">
           Versions &amp; audit trail

@@ -49,7 +49,7 @@ export default function Login({ onSuccess }: { onSuccess: (user: AuthUser) => vo
 
         <form
           onSubmit={submit}
-          className="rounded-2xl border border-ink-700 bg-ink-900/70 p-6 backdrop-blur-xl"
+          className="glass-panel-strong rounded-2xl border border-ink-700 bg-ink-900/70 p-6 backdrop-blur-xl"
         >
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-amber/80">Sign in</p>
           <h1 className="mt-2 font-mono text-xl font-semibold text-paper-50">Welcome back</h1>

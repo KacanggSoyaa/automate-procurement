@@ -48,7 +48,7 @@ export default function AddFiles({ jobId, onProcessed, onError }: Props) {
   };
 
   return (
-    <div className="rounded-xl border border-ink-700 bg-ink-900/70 p-4">
+    <div className="glass-panel rounded-xl border border-ink-700 bg-ink-900/70 p-4">
       <div className="flex items-center justify-between">
         <p className="font-mono text-xs uppercase tracking-wide text-paper-200/50">
           add files to this ITB

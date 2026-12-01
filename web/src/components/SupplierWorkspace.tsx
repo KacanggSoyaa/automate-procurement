@@ -137,7 +137,7 @@ export default function SupplierWorkspace({
           {done && job ? (
             <SupplierPanel job={job} onError={onError} onUpdated={onUpdated} />
           ) : (
-            <div className="rounded-2xl border border-dashed border-ink-700 bg-ink-900/40 p-8 text-center">
+            <div className="glass-panel rounded-2xl border border-dashed border-ink-700 bg-ink-900/40 p-8 text-center">
               <p className="font-mono text-xs text-paper-200/50">
                 This project's pipeline must be finished before supplier search unlocks.
               </p>

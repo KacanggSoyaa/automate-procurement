@@ -65,7 +65,7 @@ function shortDate(value: string): string {
 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-ink-700 bg-ink-900/65 ${className}`}>
+    <section className={`glass-panel rounded-2xl border border-ink-700 bg-ink-900/65 ${className}`}>
       {children}
     </section>
   );
@@ -160,7 +160,7 @@ export default function Dashboard({
 
   return (
     <div className="space-y-5 pb-2">
-      <section className="relative overflow-hidden rounded-2xl border border-ink-700 bg-ink-900/60 p-5 sm:px-6 sm:py-5">
+      <section className="glass-panel relative overflow-hidden rounded-2xl border border-ink-700 bg-ink-900/60 p-5 sm:px-6 sm:py-5">
         <div className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full bg-amber/10 blur-3xl" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
@@ -212,7 +212,7 @@ export default function Dashboard({
         </div>
       </section>
 
-      <Card className="relative overflow-hidden border-amber/25 bg-ink-900/80 p-5 sm:p-6">
+      <Card className="glass-panel-strong relative overflow-hidden border-amber/25 bg-ink-900/80 p-5 sm:p-6">
         <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-amber/70" />
         <div className="flex flex-col justify-between gap-5 pl-1 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
@@ -302,7 +302,7 @@ export default function Dashboard({
         </div>
       </Card>
 
-      <div className="grid grid-cols-2 divide-x divide-ink-700 overflow-hidden rounded-xl border border-ink-700 bg-ink-950/60 sm:grid-cols-4">
+      <div className="glass-panel grid grid-cols-2 divide-x divide-ink-700 overflow-hidden rounded-xl border border-ink-700 bg-ink-950/60 sm:grid-cols-4">
         <div className="px-4 py-3.5">
           <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper-200/40">ITB runs</p>
           <p className="mt-1.5 flex items-baseline gap-2 font-mono text-lg font-semibold text-paper-50">

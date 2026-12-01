@@ -98,7 +98,7 @@ export default function DropZone({ onFiles, disabled }: Props) {
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
       className={[
-        "relative rounded-2xl border border-dashed p-10 text-center transition-all duration-200",
+        "glass-panel relative rounded-2xl border border-dashed p-10 text-center transition-all duration-200",
         dragging
           ? "border-amber bg-amber/5"
           : "border-ink-600 bg-ink-900/60 hover:border-ink-600/80",

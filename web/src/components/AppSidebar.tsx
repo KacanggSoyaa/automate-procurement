@@ -133,7 +133,7 @@ export default function AppSidebar({
 
       <aside
         className={[
-          "z-40 flex shrink-0 flex-col overflow-hidden border-r border-ink-800/80 bg-ink-950/60 backdrop-blur-xl",
+          "glass-sidebar z-40 flex shrink-0 flex-col overflow-hidden border-r border-ink-800/90 backdrop-blur-xl",
           "fixed inset-y-0 left-0 w-72 transition-[width,transform] duration-200",
           "md:sticky md:top-0 md:h-screen md:self-start md:translate-x-0",
           collapsed ? "md:w-[76px]" : "md:w-72",

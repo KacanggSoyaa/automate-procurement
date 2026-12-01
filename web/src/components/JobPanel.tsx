@@ -14,7 +14,7 @@ export default function JobPanel({ job }: { job: Job }) {
     job.total > 0 ? Math.min(100, Math.round((job.current / job.total) * 100)) : job.status === "done" ? 100 : 8;
 
   return (
-    <div className="rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
+    <div className="glass-panel rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span

@@ -47,7 +47,7 @@ export default function QuickSupplierSearch({ onError }: { onError: (msg: string
   };
 
   return (
-    <div className="rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
+    <div className="glass-panel rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
       <form onSubmit={run} className="space-y-3">
         <div>
           <label className="font-mono text-xs uppercase tracking-wide text-paper-200/50">Item name</label>

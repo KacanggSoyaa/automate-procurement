@@ -42,7 +42,7 @@ export default function RfqEmails({ emails }: { emails: RfqEmail[] }) {
 
   if (emails.length === 0) {
     return (
-      <div className="rounded-xl border border-ink-700 bg-ink-900/40 p-4 font-mono text-xs text-paper-200/40">
+      <div className="glass-panel rounded-xl border border-ink-700 bg-ink-900/40 p-4 font-mono text-xs text-paper-200/40">
         No line items found — no quotation email to generate.
       </div>
     );
@@ -68,7 +68,7 @@ export default function RfqEmails({ emails }: { emails: RfqEmail[] }) {
       </div>
 
       {emails.map((email, i) => (
-        <div key={i} className="rounded-xl border border-ink-700 bg-ink-900/70 p-4">
+        <div key={i} className="glass-panel rounded-xl border border-ink-700 bg-ink-900/70 p-4">
           <div className="flex items-center justify-between gap-4">
             <p className="min-w-0 font-mono text-xs text-paper-200/50">
               <span className="text-paper-200/40">SUBJECT: </span>

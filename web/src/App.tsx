@@ -20,6 +20,7 @@ import Icon from "./components/Icon";
 import JobPanel from "./components/JobPanel";
 import LiveClock from "./components/LiveClock";
 import Login from "./components/Login";
+import ProjectWorkflow from "./components/ProjectWorkflow";
 import Results from "./components/Results";
 import RfqEmails from "./components/RfqEmails";
 import SettingsPanel, { parseSkipList } from "./components/SettingsPanel";
@@ -343,7 +344,7 @@ export default function App() {
       />
 
       <div ref={mainRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
-        <header className="sticky top-0 z-30 border-b border-ink-800/80 bg-space-950/45 backdrop-blur-xl">
+        <header className="glass-toolbar sticky top-0 z-30 border-b border-ink-800/90">
           <div
             className={`mx-auto flex h-16 w-full items-center justify-between gap-4 ${
               tab === "dashboard"
@@ -435,9 +436,19 @@ export default function App() {
             </div>
           )}
 
+          {job && (tab === "pipeline" || tab === "suppliers" || tab === "emails") && (
+            <ProjectWorkflow
+              job={job}
+              history={history}
+              activeTab={tab}
+              onNavigate={handleTabChange}
+              onSelectProject={(id) => void openHistory(id, "pipeline")}
+            />
+          )}
+
           {/* ── setup wall: blocks the app until a personal AI key exists ── */}
           {needsSetup && !canBrowseWithoutKey && tab !== "settings" && tab !== "dashboard" && (
-            <section className="rounded-2xl border border-amber/30 bg-amber/5 p-6">
+            <section className="glass-panel-strong rounded-2xl border border-amber/30 bg-amber/5 p-6">
               <p className="font-mono text-xs uppercase tracking-[0.3em] text-amber/80">
                 Setup required
               </p>
@@ -503,7 +514,7 @@ export default function App() {
             <DropZone onFiles={onFiles} disabled={running} />
 
             {files.length > 0 && (
-              <div className="mt-5 rounded-2xl border border-ink-700 bg-ink-900/70 p-5">
+              <div className="glass-panel mt-5 rounded-2xl border border-ink-700 bg-ink-900/70 p-5">
                 <div className="flex items-center justify-between">
                   <p className="font-mono text-xs uppercase tracking-wide text-paper-200/50">
                     {files.length} file{files.length === 1 ? "" : "s"} · {formatBytes(totalSize)}
