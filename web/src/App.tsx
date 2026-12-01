@@ -344,7 +344,13 @@ export default function App() {
 
       <div ref={mainRef} className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
         <header className="sticky top-0 z-30 border-b border-ink-800/80 bg-space-950/45 backdrop-blur-xl">
-          <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-6">
+          <div
+            className={`mx-auto flex h-16 w-full items-center justify-between gap-4 ${
+              tab === "dashboard"
+                ? "max-w-screen-2xl px-4 sm:px-6 lg:px-8"
+                : "max-w-4xl px-6"
+            }`}
+          >
             <div className="flex min-w-0 items-center gap-3 font-mono text-sm">
               <button
                 onClick={() => setSidebarOpen(true)}
@@ -416,7 +422,13 @@ export default function App() {
           </div>
         </header>
 
-        <div className="mx-auto max-w-4xl px-6 py-10">
+        <div
+          className={`mx-auto w-full py-10 ${
+            tab === "dashboard"
+              ? "max-w-screen-2xl px-4 sm:px-6 lg:px-8"
+              : "max-w-4xl px-6"
+          }`}
+        >
           {error && (
             <div className="mb-5 rounded-xl border border-danger/30 bg-danger/5 p-4 font-mono text-xs text-danger">
               {error}

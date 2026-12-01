@@ -71,40 +71,6 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
   );
 }
 
-function StatCard({
-  label,
-  value,
-  detail,
-  tone = "text-paper-50",
-  onClick,
-}: {
-  label: string;
-  value: string;
-  detail: ReactNode;
-  tone?: string;
-  onClick?: () => void;
-}) {
-  const content = (
-    <>
-      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-paper-200/45">{label}</p>
-      <p className={`mt-3 font-mono text-3xl font-semibold ${tone}`}>{value}</p>
-      <div className="mt-2 font-mono text-[10px] text-paper-200/45">{detail}</div>
-    </>
-  );
-
-  if (onClick) {
-    return (
-      <button
-        onClick={onClick}
-        className="rounded-2xl border border-ink-700 bg-ink-900/65 p-4 text-left transition hover:border-amber/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber/70"
-      >
-        {content}
-      </button>
-    );
-  }
-  return <Card className="p-4">{content}</Card>;
-}
-
 export default function Dashboard({
   user,
   history,
@@ -158,6 +124,20 @@ export default function Dashboard({
     runningCount +
     (activeJob && !history.some((item) => item.id === activeJob.id) ? 1 : 0);
   const recentRuns = history.slice(0, 6);
+  const featuredRun = history[0] ?? null;
+  const liveJob = activeJob && (activeJob.status === "queued" || activeJob.status === "running")
+    ? activeJob
+    : null;
+  const featuredTitle = liveJob
+    ? liveJob.result?.meta.project_title ||
+      liveJob.result?.meta.project_ref ||
+      liveJob.files[0] ||
+      "New ITB run"
+    : featuredRun?.title;
+  const featuredStatus = liveJob?.status ?? featuredRun?.status;
+  const liveProgress = liveJob && liveJob.total > 0
+    ? Math.min(100, Math.round((liveJob.current / liveJob.total) * 100))
+    : 8;
   const recentTeamRuns = teamHistory
     .flatMap((owner) =>
       owner.jobs.map((run) => ({
@@ -179,26 +159,26 @@ export default function Dashboard({
         : "not checked";
 
   return (
-    <div className="space-y-6 pb-2">
-      <section className="relative overflow-hidden rounded-2xl border border-ink-700 bg-ink-900/75 p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full bg-amber/10 blur-3xl" />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <div className="space-y-5 pb-2">
+      <section className="relative overflow-hidden rounded-2xl border border-ink-700 bg-ink-900/60 p-5 sm:px-6 sm:py-5">
+        <div className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full bg-amber/10 blur-3xl" />
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-teal/80">
-              Procurement Command Center
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-teal/75">
+              Procurement / Command Center
             </p>
-            <h1 className="mt-3 font-mono text-3xl font-semibold leading-tight text-paper-50 sm:text-4xl">
-              {greeting()}, {user.display_name || user.username}.
+            <h1 className="mt-2 font-mono text-2xl font-semibold leading-tight text-paper-50 sm:text-3xl">
+              {greeting()}, {user.display_name || user.username}
             </h1>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-teal/25 bg-teal/5 px-3 py-1 font-mono text-[10px] text-teal">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded border border-teal/25 bg-teal/5 px-2.5 py-1 font-mono text-[10px] text-teal">
                 <span className="h-1.5 w-1.5 rounded-full bg-teal" />
                 AI · {providerName}
               </span>
               {needsSetup && (
                 <button
                   onClick={onOpenSettings}
-                  className="rounded-full border border-amber/30 bg-amber/5 px-3 py-1 font-mono text-[10px] text-amber transition hover:bg-amber/10"
+                  className="rounded border border-amber/30 bg-amber/5 px-2.5 py-1 font-mono text-[10px] text-amber transition hover:bg-amber/10"
                 >
                   API setup required · configure
                 </button>
@@ -223,52 +203,140 @@ export default function Dashboard({
             </button>
             <button
               onClick={onOpenDirectory}
-              className="inline-flex items-center gap-2 rounded-lg border border-ink-600 bg-ink-800 px-4 py-2.5 font-mono text-xs text-paper-50 transition hover:border-ink-500"
+              className="inline-flex items-center gap-2 rounded-lg border border-ink-600 bg-ink-800 px-3 py-2.5 font-mono text-xs text-paper-50 transition hover:border-ink-500"
             >
               <Icon name="directory" size={14} />
-              Supplier Directory
+              Directory
             </button>
           </div>
         </div>
       </section>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Total ITB Runs"
-          value={String(history.length)}
-          detail={
-            <span className="flex flex-wrap gap-x-3">
-              <span>              {activeCount} active</span>
-              {errors > 0 && <span className="text-danger">{errors} errors</span>}
-            </span>
-          }
-        />
-        <StatCard
-          label="Line Items Extracted"
-          value={totalItems.toLocaleString()}
-          detail="across saved runs"
-          tone="text-teal"
-        />
-        <StatCard
-          label="Saved Suppliers"
-          value={suppliers.length.toLocaleString()}
-          detail="in your master directory"
-          tone="text-amber"
-          onClick={onOpenDirectory}
-        />
-        <StatCard
-          label="AI & Search Quota"
-          value={quotaLabel}
-          detail={
-            needsSetup ? (
-              <span className="text-amber">open settings to connect a provider</span>
+      <Card className="relative overflow-hidden border-amber/25 bg-ink-900/80 p-5 sm:p-6">
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-amber/70" />
+        <div className="flex flex-col justify-between gap-5 pl-1 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-amber/80">
+                {liveJob ? "Active project" : "Continue project"}
+              </span>
+              {featuredStatus && (
+                <span className={`inline-flex items-center gap-1.5 font-mono text-[9px] uppercase ${STATUS_TEXT[featuredStatus] ?? STATUS_TEXT.queued}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[featuredStatus] ?? STATUS_DOT.queued}`} />
+                  {featuredStatus}
+                </span>
+              )}
+            </div>
+            {featuredTitle ? (
+              <>
+                <h2 className="mt-2 truncate font-mono text-xl font-semibold text-paper-50 sm:text-2xl">
+                  {featuredTitle}
+                </h2>
+                <p className="mt-1 truncate font-mono text-[11px] text-paper-200/50">
+                  {liveJob
+                    ? liveJob.message
+                    : [featuredRun?.buyer, featuredRun?.project_ref].filter(Boolean).join(" · ") || featuredRun?.subtitle}
+                </p>
+              </>
             ) : (
-              <span>Google search · {quota?.state ?? "checking"}</span>
-            )
-          }
-          tone={needsSetup || quota?.state === "exhausted" ? "text-amber" : "text-paper-50"}
+              <>
+                <h2 className="mt-2 font-mono text-xl font-semibold text-paper-50 sm:text-2xl">
+                  Your next ITB starts here.
+                </h2>
+                <p className="mt-1 font-mono text-[11px] text-paper-200/50">
+                  Upload bid documents to extract line items and prepare RFQ materials.
+                </p>
+              </>
+            )}
+            {liveJob && (
+              <div className="mt-4 h-1 max-w-xl overflow-hidden rounded-full bg-ink-700">
+                <div
+                  className="h-full rounded-full bg-amber transition-all duration-500"
+                  style={{ width: `${liveProgress}%` }}
+                />
+              </div>
+            )}
+            {featuredRun && !liveJob && (
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[10px] text-paper-200/45">
+                <span>{featuredRun.files_count} source files</span>
+                <span>{featuredRun.line_items_count} line items</span>
+                <span>{shortDate(featuredRun.created_at)}</span>
+              </div>
+            )}
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {liveJob ? (
+              <button
+                onClick={onOpenPipeline}
+                className="rounded-lg bg-amber px-4 py-2.5 font-mono text-xs font-semibold text-space-950 transition hover:bg-amber-light"
+              >
+                View live run →
+              </button>
+            ) : featuredRun ? (
+              <>
+                <button
+                  onClick={() => onOpenProject(featuredRun.id)}
+                  className="rounded-lg bg-amber px-4 py-2.5 font-mono text-xs font-semibold text-space-950 transition hover:bg-amber-light"
+                >
+                  Open latest project →
+                </button>
+                {featuredRun.status === "done" && (
+                  <button
+                    onClick={() => onViewEmails(featuredRun.id)}
+                    className="rounded-lg border border-ink-600 px-3 py-2.5 font-mono text-xs text-paper-200/70 transition hover:border-teal/40 hover:text-teal"
+                  >
+                    View emails
+                  </button>
+                )}
+              </>
+            ) : (
+              <button
+                onClick={onStartNew}
+                disabled={Boolean(activeJob)}
+                className="rounded-lg bg-amber px-4 py-2.5 font-mono text-xs font-semibold text-space-950 transition hover:bg-amber-light disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Start your first ITB →
+              </button>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-2 divide-x divide-ink-700 overflow-hidden rounded-xl border border-ink-700 bg-ink-950/60 sm:grid-cols-4">
+        <div className="px-4 py-3.5">
+          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper-200/40">ITB runs</p>
+          <p className="mt-1.5 flex items-baseline gap-2 font-mono text-lg font-semibold text-paper-50">
+            {history.length}
+            <span className="text-[9px] font-normal text-teal">{activeCount} active</span>
+          </p>
+          {errors > 0 && <p className="mt-0.5 font-mono text-[9px] text-danger">{errors} errors</p>}
+        </div>
+        <div className="px-4 py-3.5">
+          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper-200/40">Line items</p>
+          <p className="mt-1.5 font-mono text-lg font-semibold text-teal">{totalItems.toLocaleString()}</p>
+          <p className="mt-0.5 font-mono text-[9px] text-paper-200/35">extracted</p>
+        </div>
+        <button
+          onClick={onOpenDirectory}
+          className="px-4 py-3.5 text-left transition hover:bg-ink-800/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber/70"
+        >
+          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper-200/40">Suppliers</p>
+          <p className="mt-1.5 font-mono text-lg font-semibold text-amber">{suppliers.length}</p>
+          <p className="mt-0.5 font-mono text-[9px] text-paper-200/35">in directory</p>
+        </button>
+        <button
           onClick={needsSetup ? onOpenSettings : undefined}
-        />
+          disabled={!needsSetup}
+          className="px-4 py-3.5 text-left transition enabled:hover:bg-ink-800/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber/70"
+        >
+          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper-200/40">AI / Search</p>
+          <p className={`mt-1.5 font-mono text-sm font-semibold ${needsSetup || quota?.state === "exhausted" ? "text-amber" : "text-paper-50"}`}>
+            {quotaLabel}
+          </p>
+          <p className="mt-0.5 font-mono text-[9px] text-paper-200/35">
+            {needsSetup ? "configure provider" : `Google search · ${quota?.state ?? "checking"}`}
+          </p>
+        </button>
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(250px,0.8fr)]">
