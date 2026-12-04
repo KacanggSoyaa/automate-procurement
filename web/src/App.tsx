@@ -18,7 +18,6 @@ import Dashboard from "./components/Dashboard";
 import DropZone from "./components/DropZone";
 import Icon from "./components/Icon";
 import JobPanel from "./components/JobPanel";
-import LiveClock from "./components/LiveClock";
 import Login from "./components/Login";
 import ProjectWorkflow from "./components/ProjectWorkflow";
 import Results from "./components/Results";
@@ -367,64 +366,29 @@ export default function App() {
               <span className="text-paper-200/40">//</span>
               <span className="truncate text-paper-200/70">procurement</span>
             </div>
-            <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-paper-200/50">
-              <span className="hidden items-center gap-1.5 sm:flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-teal animate-pulse-dot" />
-                ai vision pipeline
-                <span className="text-paper-200/25">·</span>
-              </span>
-              <LiveClock />
-              <a
-                href={quota?.link ?? "https://ai.dev/rate-limit"}
-                target="_blank"
-                rel="noreferrer"
-                title={
-                  quota?.detail ??
-                  (quota?.state === "unknown"
-                    ? "Quota not checked yet — run a supplier search"
-                    : "Gemini grounding quota (last check)")
-                }
-                className="flex items-center gap-1.5 transition hover:text-paper-100"
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    quota?.state === "exhausted"
-                      ? "bg-danger"
-                      : quota?.state === "ok"
-                        ? "bg-teal"
-                        : "bg-paper-200/30"
-                  }`}
-                />
-                quota:{" "}
-                {!quota
-                  ? "…"
-                  : quota.state === "unknown"
-                    ? "not checked"
-                    : quota.state}
-              </a>
-              <span className="hidden text-paper-200/25 sm:inline">·</span>
+            <div className="flex shrink-0 items-center gap-3 font-sans text-xs text-paper-200/65">
               <span
-                className="hidden max-w-[160px] truncate text-paper-200/70 sm:inline"
+                className="hidden max-w-[200px] truncate sm:inline"
                 title={`${user.display_name || user.username} (${user.role})`}
               >
                 {user.display_name || user.username}
-                {user.role === "admin" && <span className="text-amber/70"> · admin</span>}
+                {user.role === "admin" && <span className="text-amber/70"> · Admin</span>}
               </span>
               <button
                 onClick={signOut}
-                className="flex items-center gap-1.5 rounded border border-ink-700 px-2 py-1 transition hover:border-danger/50 hover:text-danger focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber/70"
+                className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-2 transition hover:border-danger/50 hover:text-danger focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber/70"
                 title="Sign out"
                 aria-label="Sign out"
               >
                 <Icon name="logout" size={12} />
-                <span className="hidden sm:inline">sign out</span>
+                <span className="hidden sm:inline">Sign out</span>
               </button>
             </div>
           </div>
         </header>
 
         <div
-          className={`mx-auto w-full py-10 ${
+          className={`mx-auto w-full py-8 ${
             tab === "dashboard"
               ? "max-w-screen-2xl px-4 sm:px-6 lg:px-8"
               : "max-w-4xl px-6"

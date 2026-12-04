@@ -75,6 +75,7 @@ export default function AppSidebar({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [showAllHistory, setShowAllHistory] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return typeof window !== "undefined" && window.localStorage.getItem(STORAGE_KEY) === "true";
@@ -83,6 +84,8 @@ export default function AppSidebar({
     }
   });
   const inputRef = useRef<HTMLInputElement>(null);
+  const visibleItems = showAllHistory ? items : items.slice(0, 5);
+  const compactItems = items.slice(0, 5);
 
   useEffect(() => {
     if (editingId) inputRef.current?.select();
@@ -215,8 +218,8 @@ export default function AppSidebar({
               </button>
             </div>
 
-            <p className="px-4 pb-2 pt-5 font-mono text-[10px] uppercase tracking-[0.22em] text-paper-200/35">
-              history
+            <p className="px-4 pb-2 pt-5 font-mono text-[10px] uppercase tracking-[0.16em] text-paper-200/45">
+              recent projects
             </p>
 
             <nav className="px-2 pb-4">
@@ -230,7 +233,7 @@ export default function AppSidebar({
                 </p>
               ) : (
                 <ul className="space-y-1">
-                  {items.map((item) => {
+                  {visibleItems.map((item) => {
                     const active = item.id === activeId;
                     const editing = editingId === item.id;
                     const confirming = confirmId === item.id;
@@ -368,6 +371,17 @@ export default function AppSidebar({
               )}
             </nav>
 
+            {items.length > 5 && (
+              <button
+                onClick={() => setShowAllHistory((current) => !current)}
+                aria-expanded={showAllHistory}
+                className="mx-3 mb-3 flex w-[calc(100%-1.5rem)] items-center justify-between rounded-lg px-3 py-2 font-sans text-xs text-paper-200/55 transition hover:bg-ink-900 hover:text-paper-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber/70"
+              >
+                <span>{showAllHistory ? "Show fewer" : `Show all ${items.length} projects`}</span>
+                <Icon name={showAllHistory ? "chevronLeft" : "chevronRight"} size={13} />
+              </button>
+            )}
+
             <div className="border-t border-ink-800 px-4 py-3 font-mono text-[10px] text-paper-200/30">
               {items.length} saved run{items.length === 1 ? "" : "s"}
             </div>
@@ -408,7 +422,7 @@ export default function AppSidebar({
                   <span className="h-2 w-2 animate-pulse-dot rounded-full bg-paper-200/40" />
                 ) : (
                   <ul className="flex flex-col items-center gap-1">
-                    {items.map((item) => (
+                    {compactItems.map((item) => (
                       <li key={item.id}>
                         <button
                           onClick={() => onSelect(item.id)}
