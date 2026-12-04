@@ -18,6 +18,7 @@ import Dashboard from "./components/Dashboard";
 import DropZone from "./components/DropZone";
 import Icon from "./components/Icon";
 import JobPanel from "./components/JobPanel";
+import LiveClock from "./components/LiveClock";
 import Login from "./components/Login";
 import ProjectWorkflow from "./components/ProjectWorkflow";
 import Results from "./components/Results";
@@ -367,6 +368,7 @@ export default function App() {
               <span className="truncate text-paper-200/70">procurement</span>
             </div>
             <div className="flex shrink-0 items-center gap-3 font-sans text-xs text-paper-200/65">
+              <LiveClock />
               <span
                 className="hidden max-w-[200px] truncate sm:inline"
                 title={`${user.display_name || user.username} (${user.role})`}
